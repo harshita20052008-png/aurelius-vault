@@ -279,15 +279,21 @@ with tab2:
                     if culprit: st.error(f"🎯 CULPRIT IDENTIFIED: **`{culprit}`**")
             else:
                 st.success("✅ Scan Complete: No public leaks found on the open web.")
+                
     if col_w2.button("⚡ SIMULATE LIVE LEAK"):
         logs_df = get_all_logs()
         if not logs_df.empty:
             sample = logs_df.iloc[0]
+            tid_leaked = sample['Forensic Trace ID']
+            conn = sqlite3.connect("aurelius_vault.db")
+            conn.execute("UPDATE audit_logs SET status = '🚨 LEAKED' WHERE trace_id = ?", (tid_leaked,))
+            conn.commit()
+            conn.close()
             st.error(f"🚨 AUTO-SENTINEL ALERT: Secret asset **'{sample['File / Briefing']}'** detected on a public forum!")
-            st.warning(f"🎯 AUTOMATICALLY TRACED TO: **`{sample['Forensic Trace ID']}`** ({sample['Recipient']})")
-        else:
-            st.info("Distribute 1 asset in Tab 1 first to simulate!")
-
+            st.warning(f"🎯 AUTOMATICALLY TRACED TO: **`{tid_leaked}`** ({sample['Recipient']}) — Database Status Updated!")
+       else:
+           st.info("Distribute 1 asset in Tab 1 first to simulate!")
+           
     st.divider()
     scan_type = st.radio("Manual File Scan:", ["Leaked PDF", "Leaked Image", "Leaked Text"], horizontal=True)
     if scan_type == "Leaked Text":
