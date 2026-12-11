@@ -291,7 +291,7 @@ with tab2:
             conn.close()
             st.error(f"🚨 AUTO-SENTINEL ALERT: Secret asset **'{sample['File / Briefing']}'** detected on a public forum!")
             st.warning(f"🎯 AUTOMATICALLY TRACED TO: **`{tid_leaked}`** ({sample['Recipient']}) — Database Status Updated!")
-       else:
+        else:
            st.info("Distribute 1 asset in Tab 1 first to simulate!")
            
     st.divider()
